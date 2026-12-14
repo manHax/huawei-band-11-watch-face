@@ -88,6 +88,15 @@ Others seen in the spec and in working faces: 0 steps, 1 calories, 2 heart rate,
 (11 pictures), 59–62 hour/minute digits, 63–64 second digits, 20/21 temperature max/min,
 142 sleep (text only), 26 stress.
 
+### Container `dataType` (`tap_app`) codes
+
+Confirmed on Huawei Band 11 Pro (`HWHD14`) via `build_probe_tap.py`:
+
+* `11`: Heart Rate
+* `16`: Emotional Wellbeing
+* `25`: Sleep
+* `26`: Workout
+
 Weather icon: the phone sends an icon byte (0 = sunny, 1 = cloudy, 2 = overcast, 3 = showers,
 4 = thunderstorms, … 0x35 = hazy); a selected layer picks picture *n* from its list for that
 byte. This generator supplies 54 icons so any byte the phone sends has a picture.

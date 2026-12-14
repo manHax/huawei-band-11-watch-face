@@ -24,8 +24,8 @@ V_HOUR_ONES = 60
 V_MIN_TENS = 61
 V_MIN_ONES = 62
 
-# Default container dataType for Workout shortcut (override via --workout-code)
-DEFAULT_WORKOUT_CODE = 14
+# Confirmed container dataType for Workout shortcut on Band 11 Pro (HWHD14)
+DEFAULT_WORKOUT_CODE = 26
 
 WEEKDAYS = ("", "MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
 MONTHS = ("", "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
@@ -136,29 +136,26 @@ def build(*, aod=True, workout_code=DEFAULT_WORKOUT_CODE):
     bg = pics.add(_background())
     bg_aod = pics.add(Image.new("RGBA", (W, H), BLACK)) if aod else None
 
-    big_cell = (44, 82)
+    big_cell = (58, 98)
     big_digits = [pics.add(_text_cell(str(i), big_cell, colour=WHITE, bold=True, font_scale=0.88)) for i in range(10)]
-    colon = pics.add(_colon((14, 82), colour=WHITE))
+    colon = pics.add(_colon((16, 98), colour=WHITE))
 
     bat_cell = (10, 18)
     bat_digits = [pics.add(_text_cell(str(i), bat_cell, colour=GRAY, bold=False, font_scale=0.80)) for i in range(10)]
-    bat_blank = pics.add(Image.new("RGBA", bat_cell, CLEAR))
     bat_pct = pics.add(_text_cell("%", (13, 18), colour=GRAY, bold=False, font_scale=0.80))
-    bat_icon = pics.add(_battery_icon((22, 13), colour=GRAY))
+    bat_icon = pics.add(_battery_icon((22, 14), colour=GRAY))
 
     wd_cell = (48, 24)
     weekdays = [pics.add(_text_cell(w, wd_cell, colour=GRAY, bold=True, font_scale=0.72) if w else Image.new("RGBA", wd_cell, CLEAR)) for w in WEEKDAYS]
 
     date_cell = (13, 24)
     date_digits = [pics.add(_text_cell(str(i), date_cell, colour=WHITE, bold=True, font_scale=0.76)) for i in range(10)]
-    date_blank = pics.add(Image.new("RGBA", date_cell, CLEAR))
 
     mon_cell = (44, 24)
     months = [pics.add(_text_cell(m, mon_cell, colour=GRAY, bold=False, font_scale=0.72) if m else Image.new("RGBA", mon_cell, CLEAR)) for m in MONTHS]
 
     step_cell = (11, 20)
     step_digits = [pics.add(_text_cell(str(i), step_cell, colour=WHITE, bold=False, font_scale=0.80)) for i in range(10)]
-    step_blank = pics.add(Image.new("RGBA", step_cell, CLEAR))
     step_icon = pics.add(_steps_icon((16, 16), colour=GRAY))
 
     btn_size = (184, 48)
@@ -171,12 +168,12 @@ def build(*, aod=True, workout_code=DEFAULT_WORKOUT_CODE):
     seen(("image", bg, 0, 0))
     if aod:
         bg_layers.append({"kind": "image", "image": bg_aod, "x": 0, "y": 0, "ambient": 1})
-        seen(("image", bg_aod, 0, 0), on_aod=True)
+        layers_aod.append(("image", bg_aod, 0, 0))
 
     # ---------- group 1: digital time (HH:MM) ----------
-    colon_w = 14
-    x0 = (W - (4 * big_cell[0] + colon_w)) // 2  # 48
-    y0 = 122
+    colon_w = 16
+    x0 = (W - (4 * big_cell[0] + colon_w)) // 2  # 19
+    y0 = 108
     time_layers = []
     clock_specs = (
         (V_HOUR_TENS, x0, 1),
@@ -214,13 +211,13 @@ def build(*, aod=True, workout_code=DEFAULT_WORKOUT_CODE):
 
     info_layers = [
         {"kind": "image", "image": bat_icon, "x": bat_ix, "y": bat_y + 2},
-        {"kind": "number", "images": bat_digits, "defaults": (bat_digits[0], bat_blank), "x": bat_nx, "y": bat_y, "align": 0, "source": V_BATTERY},
+        {"kind": "number", "images": bat_digits, "defaults": (bat_digits[0],), "x": bat_nx, "y": bat_y, "align": 0, "source": V_BATTERY},
         {"kind": "image", "image": bat_pct, "x": bat_nx + 3 * bat_cell[0], "y": bat_y},
         {"kind": "digit", "images": weekdays, "x": wd_x, "y": date_y, "source": V_WEEKDAY},
-        {"kind": "number", "images": date_digits, "defaults": (date_digits[0], date_blank), "x": day_x, "y": date_y, "align": 0, "source": V_DAY},
+        {"kind": "number", "images": date_digits, "defaults": (date_digits[0],), "x": day_x, "y": date_y, "align": 0, "source": V_DAY},
         {"kind": "digit", "images": months, "x": mon_x, "y": date_y, "source": V_MONTH},
         {"kind": "image", "image": step_icon, "x": step_ix, "y": step_y + 1},
-        {"kind": "number", "images": step_digits, "defaults": (step_digits[0], step_blank, step_blank, step_blank, step_blank), "x": step_nx, "y": step_y, "align": 0, "source": V_STEPS},
+        {"kind": "number", "images": step_digits, "defaults": (step_digits[0],), "x": step_nx, "y": step_y, "align": 0, "source": V_STEPS},
     ]
     seen(("image", bat_icon, bat_ix, bat_y + 2))
     seen(("number", bat_digits, bat_nx, bat_y, 3, "battery"))

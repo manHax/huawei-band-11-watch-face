@@ -9,15 +9,16 @@ from . import design
 SAMPLE = {"hour": 10, "minute": 9, "day": 3, "battery": 82, "temp": 18, "weekday": "THU", "icon": 0, "month": 12, "steps": 6420}
 
 
-def _digits(pics, indices, value, places, left=False):
-    """Lay out a number: right-aligned in its box by default, or left-aligned from x."""
+def _digits(pics, indices, value, places, align="right"):
+    """Lay out a number: right-aligned in its box by default, or left/center-aligned on x."""
     raw = str(abs(int(value)))
-    text = raw if left else raw.rjust(places)[-places:]
+    text = raw if align in ("left", "center") else raw.rjust(places)[-places:]
     out = []
     cell = pics[indices[0]].width
+    offset = -(len(text) * cell) // 2 if align == "center" else 0
     for i, ch in enumerate(text):
         if ch != " ":
-            out.append((pics[indices[int(ch)]], i * cell))
+            out.append((pics[indices[int(ch)]], offset + i * cell))
     return out
 
 
@@ -37,23 +38,13 @@ def render(layers, pics, values=None, background=None):
             box = d.textbbox((0, 0), text, font=f)
             d.text((x - (box[2] - box[0]) / 2 - box[0], y - (box[3] - box[1]) / 2 - box[1]), text, font=f, fill=design.draw.DATE)
         elif kind == "number":
-            left = len(item) > 6 and item[6] == "left"
+            align = item[6] if len(item) > 6 else "right"
             _, indices, x, y, places, label = item[:6]
-            if label == "day":
-                for pic, dx in _digits(pics, indices, values["day"], 2, left=left):
-                    img.alpha_composite(pic, (x + dx, y))
-            elif label == "month":
-                for pic, dx in _digits(pics, indices, values["month"], 2, left=left):
-                    img.alpha_composite(pic, (x + dx, y))
-            elif label == "battery":
-                for pic, dx in _digits(pics, indices, values["battery"], 3, left=left):
-                    img.alpha_composite(pic, (x + dx, y))
-            elif label == "temp":
-                for pic, dx in _digits(pics, indices, values["temp"], 2, left=left):
-                    img.alpha_composite(pic, (x + dx, y))
-            elif label == "steps":
-                for pic, dx in _digits(pics, indices, values["steps"], places, left=left):
-                    img.alpha_composite(pic, (x + dx, y))
+            key = {"day": "day", "month": "month", "battery": "battery", "temp": "temp", "steps": "steps"}[label]
+            n_places = places if label == "steps" else {"day": 2, "month": 2, "battery": 3, "temp": 2}[label]
+            for pic, dx in _digits(pics, indices, values[key], n_places, align=align):
+                dy = -(pic.height // 2) if align == "center" else 0
+                img.alpha_composite(pic, (x + dx, y + dy))
         elif kind == "digit":
             # a digit layer picks one picture by value: here, the sample value
             _, indices, x, y, sample = item

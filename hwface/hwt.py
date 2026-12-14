@@ -34,9 +34,10 @@ class Picture:
         """Straight alpha; fully transparent pixels are stored as zeroes."""
         out = bytearray(w * h * 4)
         for i in range(w * h):
-            if not rgba[i * 4 + 3]:
+            a = rgba[i * 4 + 3]
+            if not a:
                 continue
-            out[i * 4 : i * 4 + 4] = rgba[i * 4 + 2 : i * 4 + 4] + rgba[i * 4 : i * 4 + 2]
+            out[i * 4 : i * 4 + 4] = bytes((rgba[i * 4 + 2], rgba[i * 4 + 1], rgba[i * 4], a))
         return cls(w, h, bytes(out))
 
     def rgba(self):
