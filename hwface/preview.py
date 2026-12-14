@@ -6,12 +6,13 @@ from PIL import Image, ImageDraw, ImageFont
 
 from . import design
 
-SAMPLE = {"hour": 10, "minute": 9, "day": 3, "battery": 82, "temp": 18, "weekday": "THU", "icon": 0, "month": 12}
+SAMPLE = {"hour": 10, "minute": 9, "day": 3, "battery": 82, "temp": 18, "weekday": "THU", "icon": 0, "month": 12, "steps": 6420}
 
 
-def _digits(pics, indices, value, places):
-    """Lay out a number the way a combinedRes layer does: right-aligned in its box."""
-    text = str(abs(int(value))).rjust(places)[-places:]
+def _digits(pics, indices, value, places, left=False):
+    """Lay out a number: right-aligned in its box by default, or left-aligned from x."""
+    raw = str(abs(int(value)))
+    text = raw if left else raw.rjust(places)[-places:]
     out = []
     cell = pics[indices[0]].width
     for i, ch in enumerate(text):
@@ -36,21 +37,22 @@ def render(layers, pics, values=None, background=None):
             box = d.textbbox((0, 0), text, font=f)
             d.text((x - (box[2] - box[0]) / 2 - box[0], y - (box[3] - box[1]) / 2 - box[1]), text, font=f, fill=design.draw.DATE)
         elif kind == "number":
-            if item[5] == "day":
-                _, indices, x, y, places, _ = item
-                for pic, dx in _digits(pics, indices, values["day"], 2):
+            left = len(item) > 6 and item[6] == "left"
+            _, indices, x, y, places, label = item[:6]
+            if label == "day":
+                for pic, dx in _digits(pics, indices, values["day"], 2, left=left):
                     img.alpha_composite(pic, (x + dx, y))
-            elif item[5] == "month":
-                _, indices, x, y, places, _ = item
-                for pic, dx in _digits(pics, indices, values["month"], 2):
+            elif label == "month":
+                for pic, dx in _digits(pics, indices, values["month"], 2, left=left):
                     img.alpha_composite(pic, (x + dx, y))
-            elif item[5] == "battery":
-                _, indices, x, y, places, _ = item
-                for pic, dx in _digits(pics, indices, values["battery"], 3):
+            elif label == "battery":
+                for pic, dx in _digits(pics, indices, values["battery"], 3, left=left):
                     img.alpha_composite(pic, (x + dx, y))
-            elif item[5] == "temp":
-                _, indices, x, y, places, _ = item
-                for pic, dx in _digits(pics, indices, values["temp"], 2):
+            elif label == "temp":
+                for pic, dx in _digits(pics, indices, values["temp"], 2, left=left):
+                    img.alpha_composite(pic, (x + dx, y))
+            elif label == "steps":
+                for pic, dx in _digits(pics, indices, values["steps"], places, left=left):
                     img.alpha_composite(pic, (x + dx, y))
         elif kind == "digit":
             # a digit layer picks one picture by value: here, the sample value

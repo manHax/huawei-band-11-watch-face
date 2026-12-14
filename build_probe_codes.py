@@ -9,7 +9,7 @@ START = int(sys.argv[1]) if len(sys.argv) > 1 else 1
 W, H = 286, 482
 bg = Image.new("RGBA", (W, H), (0, 0, 0, 255))
 d = ImageDraw.Draw(bg)
-lab = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 15)
+lab = design.mono_font(15)
 for c in range(4):
     for r in range(20):
         code = START + r + 20 * c

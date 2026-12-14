@@ -6,7 +6,7 @@ from hwface import design, neon, proto
 from hwface.hwt import Picture, write_hwt
 W, H = 286, 482
 bg = Image.new("RGBA", (W, H), (0, 0, 0, 255)); d = ImageDraw.Draw(bg)
-lab = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 14)
+lab = design.mono_font(14)
 pics = design.Pictures()
 dc = (12, 30)
 digits = [pics.add(neon.cell(str(i), dc)) for i in range(10)]

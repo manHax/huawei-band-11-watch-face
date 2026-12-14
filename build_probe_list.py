@@ -8,7 +8,7 @@ codes = [int(c) for c in sys.argv[1].split(",")]
 name = sys.argv[2] if len(sys.argv) > 2 else "probe_small"
 W, H = 286, 482
 bg = Image.new("RGBA", (W, H), (0, 0, 0, 255)); d = ImageDraw.Draw(bg)
-lab = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 22)
+lab = design.mono_font(22)
 pics = design.Pictures()
 dc = (16, 30)
 digits = [pics.add(neon.cell(str(i), dc)) for i in range(10)]

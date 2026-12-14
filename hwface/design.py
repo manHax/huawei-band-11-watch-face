@@ -16,6 +16,11 @@ FONT_PATHS = [
     "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf",
 ]
 
+WINDOWS_FONT_PATHS = [
+    ("C:/Windows/Fonts/arialbd.ttf", "C:/Windows/Fonts/arial.ttf"),
+    ("C:/Windows/Fonts/segoeuib.ttf", "C:/Windows/Fonts/segoeui.ttf"),
+]
+
 # value codes (TemplateWatch2 valueType, from Huawei's band spec)
 V_WEEKDAY = 231
 V_DAY = 17
@@ -35,7 +40,22 @@ def font(size, bold=False):
         path = pattern % ("Bold" if bold else "Regular") if "%s" in pattern else pattern
         if os.path.exists(path):
             return ImageFont.truetype(path, size)
+    for bold_path, reg_path in WINDOWS_FONT_PATHS:
+        path = bold_path if bold else reg_path
+        if os.path.exists(path):
+            return ImageFont.truetype(path, size)
     raise RuntimeError("no usable font found")
+
+
+def mono_font(size):
+    for path in (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
+        "C:/Windows/Fonts/consolab.ttf",
+        "C:/Windows/Fonts/lucon.ttf",
+    ):
+        if os.path.exists(path):
+            return ImageFont.truetype(path, size)
+    return font(size, bold=True)
 
 
 class Pictures(list):

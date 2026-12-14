@@ -1,6 +1,8 @@
-# watch face for the Huawei Band 11
+# watch face for the Huawei Band 11 / Band 11 Pro
 
 Create custom watch face without Theme Studio. This project is fully vibe-coded. 
+
+Both the **Huawei Band 11** and **Huawei Band 11 Pro** share the same `HWHD14` (`286 × 482`) AMOLED display, so all generated `.hwt` faces work on both models.
 
 Everything is drawn by `hwface/draw.py`, so colours, geometry and sizes are a few
 constants rather than an opaque project file.
